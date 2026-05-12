@@ -1,0 +1,233 @@
+index.html
+from pathlib import Path
+import zipfile
+
+base = Path('/mnt/data/web_moderno')
+base.mkdir(exist_ok=True)
+
+html = """<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katerine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <nav class="navbar">
+    <h1>Katerine</h1>
+    <ul>
+      <li><a href="#inicio">Inicio</a></li>
+      <li><a href="#galeria">Galería</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="hero-content">
+    <h2>Bienvenido</h2>
+    <p>Diseño moderno y elegante para tu página web.</p>
+    <a href="#galeria" class="btn">Ver Galería</a>
+  </div>
+</section>
+
+<section class="gallery" id="galeria">
+  <h2>Galería</h2>
+  <div class="grid">
+    <div class="card"><img src="https://picsum.photos/400/500?1"></div>
+    <div class="card"><img src="https://picsum.photos/400/500?2"></div>
+    <div class="card"><img src="https://picsum.photos/400/500?3"></div>
+    <div class="card"><img src="https://picsum.photos/400/500?4"></div>
+  </div>
+</section>
+
+<section class="contact" id="contacto">
+  <h2>Contacto</h2>
+  <form>
+    <input type="text" placeholder="Nombre">
+    <input type="email" placeholder="Correo">
+    <textarea placeholder="Mensaje"></textarea>
+    <button type="submit">Enviar</button>
+  </form>
+</section>
+
+<footer>
+  <p>© 2026 Katerine - Todos los derechos reservados</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
+"""
+
+css = """*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:#111;
+  color:white;
+}
+
+header{
+  position:fixed;
+  width:100%;
+  top:0;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(10px);
+  z-index:1000;
+}
+
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 10%;
+}
+
+.navbar ul{
+  display:flex;
+  list-style:none;
+  gap:20px;
+}
+
+.navbar a{
+  color:white;
+  text-decoration:none;
+  transition:0.3s;
+}
+
+.navbar a:hover{
+  color:#ff4081;
+}
+
+.hero{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  background:linear-gradient(to right,#000,#222);
+}
+
+.hero-content h2{
+  font-size:60px;
+  margin-bottom:20px;
+}
+
+.hero-content p{
+  margin-bottom:20px;
+  font-size:20px;
+}
+
+.btn{
+  padding:12px 25px;
+  background:#ff4081;
+  color:white;
+  text-decoration:none;
+  border-radius:30px;
+  transition:0.3s;
+}
+
+.btn:hover{
+  background:#ff1f68;
+}
+
+.gallery{
+  padding:100px 10%;
+}
+
+.gallery h2{
+  text-align:center;
+  margin-bottom:40px;
+  font-size:40px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+}
+
+.card{
+  overflow:hidden;
+  border-radius:15px;
+}
+
+.card img{
+  width:100%;
+  display:block;
+  transition:0.4s;
+}
+
+.card img:hover{
+  transform:scale(1.1);
+}
+
+.contact{
+  padding:100px 10%;
+  background:#1b1b1b;
+}
+
+.contact h2{
+  text-align:center;
+  margin-bottom:30px;
+}
+
+form{
+  max-width:500px;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+}
+
+input,textarea{
+  padding:15px;
+  border:none;
+  border-radius:10px;
+}
+
+button{
+  padding:15px;
+  border:none;
+  border-radius:10px;
+  background:#ff4081;
+  color:white;
+  cursor:pointer;
+}
+
+footer{
+  text-align:center;
+  padding:20px;
+  background:black;
+}
+"""
+
+js = """document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.querySelector(this.getAttribute('href')).scrollIntoView({
+      behavior: 'smooth'
+    });
+  });
+});
+"""
+
+(base / "index.html").write_text(html, encoding='utf-8')
+(base / "style.css").write_text(css, encoding='utf-8')
+(base / "script.js").write_text(js, encoding='utf-8')
+
+zip_path = '/mnt/data/web_moderno.zip'
+with zipfile.ZipFile(zip_path, 'w') as zipf:
+    for file in base.iterdir():
+        zipf.write(file, arcname=file.name)
+
+print("Archivos creados:", list(base.iterdir()))
+print("ZIP:", zip_path)
